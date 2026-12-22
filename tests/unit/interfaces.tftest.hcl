@@ -79,9 +79,39 @@ run "interfaces_with_telemetry" {
   }
 
   assert {
+    condition = (
+      length(try(azapi_resource.this.body.properties.privateLinkServiceConnections, [])) == 1 &&
+      length(try(azapi_resource.this.body.properties.manualPrivateLinkServiceConnections, [])) == 0
+    )
+    error_message = "The default connection mode must continue using automatic private link service connections."
+  }
+
+  assert {
     condition     = length(azapi_resource.telemetry) == 1 && azapi_resource.telemetry[0].location == var.location
     error_message = "Telemetry must use the supplied location."
   }
+  providers = {
+    azapi  = azapi
+    random = random
+    time   = time
+  }
+}
+
+run "manual_connection" {
+  command = apply
+
+  variables {
+    is_manual_connection = true
+  }
+
+  assert {
+    condition = (
+      length(try(azapi_resource.this.body.properties.manualPrivateLinkServiceConnections, [])) == 1 &&
+      length(try(azapi_resource.this.body.properties.privateLinkServiceConnections, [])) == 0
+    )
+    error_message = "Manual connection mode must create a private link service connection that requires target-owner approval."
+  }
+
   providers = {
     azapi  = azapi
     random = random

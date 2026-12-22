@@ -121,8 +121,15 @@ variable "ip_configurations" {
       subresource_name   = "<subresource_name>"
     }
   }
-  ``` 
+  ```
   DESCRIPTION
+}
+
+variable "is_manual_connection" {
+  type        = bool
+  default     = false
+  description = "When true, creates the private endpoint connection as a manual request that requires approval by the target resource owner. Defaults to false, which uses the automatic connection method when the Terraform identity has sufficient permissions on the target resource."
+  nullable    = false
 }
 
 variable "lock" {
@@ -237,7 +244,7 @@ A map of role assignments to create on this private endpoint. The map key is del
 - `condition` - The condition which will be used to scope the role assignment.
 - `condition_version` - The version of the condition syntax. Valid values are '2.0'.
 - `delegated_managed_identity_resource_id` - (Optional) The delegated Azure Resource Id which contains a Managed Identity. Changing this forces a new resource to be created. This field is only used in cross-tenant scenario.
-- `principal_type` - (Optional) The type of the `principal_id`. Possible values are `User`, `Group` and `ServicePrincipal`. It is necessary to explicitly set this attribute when creating role assignments if the principal creating the assignment is constrained by ABAC rules that filters on the PrincipalType attribute.  
+- `principal_type` - (Optional) The type of the `principal_id`. Possible values are `User`, `Group` and `ServicePrincipal`. It is necessary to explicitly set this attribute when creating role assignments if the principal creating the assignment is constrained by ABAC rules that filters on the PrincipalType attribute.
 
 > Note: only set `skip_service_principal_aad_check` to true if you are assigning a role to a service principal.
 
@@ -255,7 +262,7 @@ Example Input:
       description                = "<description>"
     },
   }
-  ``` 
+  ```
 DESCRIPTION
   nullable    = false
 

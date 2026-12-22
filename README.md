@@ -200,6 +200,14 @@ map(object({
 
 Default: `{}`
 
+### <a name="input_is_manual_connection"></a> [is\_manual\_connection](#input\_is\_manual\_connection)
+
+Description: When true, creates the private endpoint connection as a manual request that requires approval by the target resource owner. Defaults to false, which uses the automatic connection method when the Terraform identity has sufficient permissions on the target resource.
+
+Type: `bool`
+
+Default: `false`
+
 ### <a name="input_lock"></a> [lock](#input\_lock)
 
 Description: Controls the resource lock configuration for this private endpoint.
