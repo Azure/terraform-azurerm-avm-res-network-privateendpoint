@@ -17,7 +17,10 @@ resource "azapi_resource" "this" {
           }
         }
       ]
-      privateLinkServiceConnections = [
+      subnet = {
+        id = var.subnet_resource_id
+      }
+      (var.is_manual_connection ? "manualPrivateLinkServiceConnections" : "privateLinkServiceConnections") = [
         {
           name = var.private_service_connection_name != null ? var.private_service_connection_name : "pse-${var.name}"
           properties = {
@@ -26,14 +29,12 @@ resource "azapi_resource" "this" {
           }
         }
       ]
-      subnet = {
-        id = var.subnet_resource_id
-      }
     }
   }
   ignore_body_changes = length(var.ignore_body_changes.network_private_endpoints) > 0 ? var.ignore_body_changes.network_private_endpoints : null
   replace_triggers_external_values = {
     ip_configurations               = var.ip_configurations
+    is_manual_connection            = var.is_manual_connection
     network_interface_name          = var.network_interface_name
     private_connection_resource_id  = var.private_connection_resource_id
     private_service_connection_name = var.private_service_connection_name
