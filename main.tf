@@ -32,15 +32,6 @@ resource "azapi_resource" "this" {
     }
   }
   ignore_body_changes = length(var.ignore_body_changes.network_private_endpoints) > 0 ? var.ignore_body_changes.network_private_endpoints : null
-  replace_triggers_external_values = {
-    ip_configurations               = var.ip_configurations
-    is_manual_connection            = var.is_manual_connection
-    network_interface_name          = var.network_interface_name
-    private_connection_resource_id  = var.private_connection_resource_id
-    private_service_connection_name = var.private_service_connection_name
-    subnet_resource_id              = var.subnet_resource_id
-    subresource_names               = var.subresource_names
-  }
   response_export_values = {
     id         = "id"
     name       = "name"
@@ -58,6 +49,22 @@ resource "azapi_resource" "this" {
       read   = timeouts.value.read
       update = timeouts.value.update
     }
+  }
+
+  lifecycle {
+    replace_triggered_by = [terraform_data.replace_triggers]
+  }
+}
+
+resource "terraform_data" "replace_triggers" {
+  input = {
+    ip_configurations               = var.ip_configurations
+    is_manual_connection            = var.is_manual_connection
+    network_interface_name          = var.network_interface_name
+    private_connection_resource_id  = var.private_connection_resource_id
+    private_service_connection_name = var.private_service_connection_name
+    subnet_resource_id              = var.subnet_resource_id
+    subresource_names               = var.subresource_names
   }
 }
 
