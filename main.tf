@@ -4,9 +4,8 @@ resource "azapi_resource" "this" {
   parent_id = var.parent_id
   type      = var.resource_types.network_private_endpoints
   body = {
-    properties = {
-      applicationSecurityGroups  = [for id in var.application_security_group_association_ids : { id = id }]
-      customNetworkInterfaceName = var.network_interface_name
+    properties = merge({
+      applicationSecurityGroups = [for id in var.application_security_group_association_ids : { id = id }]
       ipConfigurations = [
         for ip_configuration in values(var.ip_configurations) : {
           name = ip_configuration.name
@@ -29,7 +28,9 @@ resource "azapi_resource" "this" {
           }
         }
       ]
-    }
+      }, var.network_interface_name == null ? {} : {
+      customNetworkInterfaceName = var.network_interface_name
+    })
   }
   ignore_body_changes = length(var.ignore_body_changes.network_private_endpoints) > 0 ? var.ignore_body_changes.network_private_endpoints : null
   replace_triggers_external_values = {

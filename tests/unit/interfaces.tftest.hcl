@@ -119,6 +119,40 @@ run "manual_connection" {
   }
 }
 
+run "custom_network_interface_name" {
+  command = apply
+
+  assert {
+    condition     = azapi_resource.this.body.properties.customNetworkInterfaceName == var.network_interface_name
+    error_message = "A supplied network interface name must be sent to Azure."
+  }
+
+  providers = {
+    azapi  = azapi
+    random = random
+    time   = time
+  }
+}
+
+run "default_network_interface_name" {
+  command = apply
+
+  variables {
+    network_interface_name = null
+  }
+
+  assert {
+    condition     = !contains(keys(azapi_resource.this.body.properties), "customNetworkInterfaceName")
+    error_message = "An unset network interface name must be omitted from the body, because Azure returns it as an empty string and null causes a perpetual diff."
+  }
+
+  providers = {
+    azapi  = azapi
+    random = random
+    time   = time
+  }
+}
+
 run "interfaces_without_telemetry" {
   command = apply
 
