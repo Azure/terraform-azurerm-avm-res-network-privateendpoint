@@ -87,6 +87,11 @@ run "interfaces_with_telemetry" {
   }
 
   assert {
+    condition     = azapi_resource.this.replace_triggers_external_values == null
+    error_message = "Replacement triggers must stay out of the endpoint state, because changing their keys replaces existing endpoints on upgrade."
+  }
+
+  assert {
     condition     = length(azapi_resource.telemetry) == 1 && azapi_resource.telemetry[0].location == var.location
     error_message = "Telemetry must use the supplied location."
   }
@@ -110,6 +115,11 @@ run "manual_connection" {
       length(try(azapi_resource.this.body.properties.privateLinkServiceConnections, [])) == 0
     )
     error_message = "Manual connection mode must create a private link service connection that requires target-owner approval."
+  }
+
+  assert {
+    condition     = terraform_data.replace_triggers.input.is_manual_connection
+    error_message = "Changing the connection mode must change the replacement triggers."
   }
 
   providers = {
